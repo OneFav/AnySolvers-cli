@@ -1,0 +1,29 @@
+schema_version: 5
+purpose: lightweight_validation
+task: tests/fixtures/tiny-knapsack/task.json
+agent:
+  backend: current-conversation
+  native_subagents: true
+  defaults:
+    model: gpt-6.1-sol
+    reasoning_effort: high
+  profiles:
+    research: {}
+compute:
+  max_parallel_evaluations: 3
+  # Lightweight fixture only; initialization recommends limits for the actual task.
+  evaluation_wall_s: 960
+  limits:
+    wall_s: 10
+    cpu_s: 2
+    output_bytes: 65536
+budgets:
+  researchers: 2
+  rounds_per_researcher: 2
+  session_wall_s: 2400
+  run_wall_s: 345600
+  evaluation_calls: null
+  probe_calls: 0
+  max_cases_per_dataset: null
+final:
+  authorized: true

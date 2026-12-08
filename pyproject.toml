@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "anysolvers"
+version = "0.1.0"
+description = "Launch the CLI modules of a local AnySolvers checkout"
+requires-python = ">=3.10"
+dependencies = ["PyYAML==6.0.3", "jsonschema==4.25.1"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-xdist>=3.6"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", ".", "tests"]
+
+[project.scripts]
+anysolv = "anysolv:main"
+
+[tool.setuptools]
+py-modules = ["anysolv", "anysolv_versions"]

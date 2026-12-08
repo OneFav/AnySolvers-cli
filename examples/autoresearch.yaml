@@ -1,0 +1,27 @@
+# 每次创建批次时复制到该批的 run.yaml。根据实际可用的模型和算力调整。
+schema_version: 9
+purpose: research
+researchers:
+  r1:
+    model: gpt-6.1-sol
+    reasoning_effort: high
+    instructions: 从题包基线开始，在开发集比较候选程序，交接时记录可复现的结果。
+    rounds: 1
+    session_wall_s: 2400
+    evaluation_calls: null
+compute:
+  target:
+    mode: local
+  max_parallel_evaluations: 1
+  evaluation_wall_s: 960
+  limits:
+    wall_s: 60
+    cpu_s: 30
+    output_bytes: 65536
+budgets:
+  run_wall_s: 345600
+  evaluation_calls: null
+  probe_calls: 0
+  max_cases_per_dataset: null
+final:
+  authorized: false

@@ -1,0 +1,57 @@
+{
+  "benchmark": {
+    "module": "anysolvers.benchmark.cli",
+    "help": "Prepare or verify a portable problem and its datasets"
+  },
+  "run": {
+    "module": "anysolvers.run.cli",
+    "help": "Create, configure and check a numbered research batch"
+  },
+  "status": {
+    "module": "anysolvers.run.status",
+    "help": "Read the batch's research rounds, requests, remaining budgets and final progress"
+  },
+  "research": {
+    "module": "anysolvers.research.cli",
+    "help": "Delegate researchers, manage sessions and exchange development evidence"
+  },
+  "eva": {
+    "module": "anysolvers.evaluation.cli",
+    "help": "Run a researcher command on development cases and return its score"
+  },
+  "result": {
+    "module": "anysolvers.results.cli",
+    "help": "Measure, select and deliver research results"
+  },
+  "method": {
+    "module": "anysolv_versions",
+    "help": "Manage method versions and inspect the revision bound to a batch or shell"
+  },
+  "sources": {
+    "module": "anysolvers.results.sources",
+    "help": "Read published development evidence"
+  },
+  "wiki": {
+    "module": "anysolvers.results.wiki",
+    "help": "Read and publish domain wiki pages"
+  },
+  "archive": {
+    "module": "anysolvers.results.archive",
+    "help": "Save or restore a named project asset"
+  },
+  "study": {
+    "module": "anysolvers.legacy.study_cli",
+    "help": "Manage legacy studies with shared initialization",
+    "hidden": true
+  },
+  "session": {
+    "module": "anysolvers.research.session",
+    "help": "Work in a bound researcher session",
+    "hidden": true
+  },
+  "measure": {
+    "module": "anysolvers.evaluation.measure",
+    "help": "Measure a baseline or frozen candidate",
+    "hidden": true
+  }
+}

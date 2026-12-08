@@ -1,0 +1,81 @@
+{
+  "id": "stratified-holdout",
+  "version": "3.0.0",
+  "kind": "datasets",
+  "accepts": [
+    "run_config",
+    "task",
+    "authorized_inputs",
+    "dataset"
+  ],
+  "produces": [
+    "dataset"
+  ],
+  "execution": {
+    "mode": "main",
+    "delegates": {}
+  },
+  "contracts": {
+    "dataset": "schemas/dataset.json",
+    "case_row": "schemas/case_row.json",
+    "benchmark": "schemas/benchmark.json",
+    "fixtures": "schemas/fixtures.json"
+  },
+  "handlers": {
+    "validate_delivery": "package.py",
+    "inventory": "package.py",
+    "load_environment": "package.py",
+    "check_fixtures": "package.py",
+    "recommend_compute": "resources.py"
+  },
+  "files": [],
+  "defaults": {
+    "count": null,
+    "seed": 7
+  },
+  "capabilities": {
+    "dataset_purposes": [
+      "anchor",
+      "challenge",
+      "final"
+    ],
+    "candidate_feedback": false
+  },
+  "parameters": "schemas/params.json",
+  "path": "modules/datasets/stratified_holdout/method.yaml",
+  "sha": "e0b1e818e936404ebefb676fde56cd5fec0c3bb0ec6dbbd6aa6d68a08e4be9d5",
+  "resources": {
+    "modules/datasets/stratified_holdout/schemas/dataset.json": {
+      "path": "modules/datasets/stratified_holdout/schemas/dataset.json",
+      "sha": "d52c2573d3875a11a269d87c09023fae7920cfe6fbcc0d6a78ceb0cd05aa9dd6"
+    },
+    "modules/datasets/stratified_holdout/schemas/case_row.json": {
+      "path": "modules/datasets/stratified_holdout/schemas/case_row.json",
+      "sha": "4395caabcf49914340ac85d3f2f09dd30bc922f498f2994e7dd1f79df17866e9"
+    },
+    "modules/datasets/stratified_holdout/schemas/benchmark.json": {
+      "path": "modules/datasets/stratified_holdout/schemas/benchmark.json",
+      "sha": "3a7e4a9c617af3344d1c36d58b402b50dc769eaf9480b2e6eb88507e7d0f703c"
+    },
+    "modules/datasets/stratified_holdout/schemas/fixtures.json": {
+      "path": "modules/datasets/stratified_holdout/schemas/fixtures.json",
+      "sha": "6e5cdd25b5e92c139fb4b3ab619777732d0f5237d961650e62c24db38c8f2787"
+    },
+    "modules/datasets/stratified_holdout/package.py": {
+      "path": "modules/datasets/stratified_holdout/package.py",
+      "sha": "c9a5e26661b48acd9959d7898bf8388477249a7dbd1cdc8089454bafecfd4555"
+    },
+    "modules/datasets/stratified_holdout/resources.py": {
+      "path": "modules/datasets/stratified_holdout/resources.py",
+      "sha": "e3f6c616dce8d5a2bd1d0b07e05fd4527b1f024d7d3ee40321d43ca9c8e60ce6"
+    },
+    "modules/datasets/stratified_holdout/schemas/params.json": {
+      "path": "modules/datasets/stratified_holdout/schemas/params.json",
+      "sha": "1babc777b77832ed01f56b17cc329025c322b0dd8b658247ab3ace6158ace07d"
+    }
+  },
+  "params": {
+    "count": null,
+    "seed": 7
+  }
+}

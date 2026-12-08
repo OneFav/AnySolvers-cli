@@ -1,0 +1,1045 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "agent_profile": {
+      "type": "object",
+      "properties": {
+        "model": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]*$"
+        },
+        "reasoning_effort": {
+          "enum": [
+            "none",
+            "minimal",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max",
+            "ultra"
+          ]
+        }
+      },
+      "required": [
+        "model",
+        "reasoning_effort"
+      ],
+      "additionalProperties": false
+    },
+    "agent": {
+      "type": "object",
+      "properties": {
+        "backend": {
+          "const": "current-conversation"
+        },
+        "native_subagents": {
+          "type": "boolean"
+        },
+        "profiles": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,63}$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/agent_profile"
+          }
+        }
+      },
+      "required": [
+        "backend",
+        "native_subagents",
+        "profiles"
+      ],
+      "additionalProperties": false
+    },
+    "execution": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "enum": [
+            "main",
+            "subagent"
+          ]
+        },
+        "profile": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,63}$"
+        },
+        "delegates": {
+          "type": "object",
+          "propertyNames": {
+            "allOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,63}$"
+              },
+              {
+                "not": {
+                  "const": "self"
+                }
+              }
+            ]
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,63}$"
+          }
+        }
+      },
+      "required": [
+        "mode",
+        "delegates"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "subagent"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "profile"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "profile"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "agent_profile_overrides": {
+      "type": "object",
+      "properties": {
+        "model": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]*$"
+        },
+        "reasoning_effort": {
+          "enum": [
+            "none",
+            "minimal",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max",
+            "ultra"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "agent_template": {
+      "type": "object",
+      "properties": {
+        "backend": {
+          "const": "current-conversation"
+        },
+        "native_subagents": {
+          "type": "boolean"
+        },
+        "profiles": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,63}$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/agent_profile_overrides"
+          }
+        },
+        "defaults": {
+          "$ref": "#/$defs/agent_profile_overrides"
+        }
+      },
+      "required": [
+        "backend",
+        "native_subagents",
+        "profiles"
+      ],
+      "additionalProperties": false
+    },
+    "module": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,63}$"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "accepts": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "produces": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "execution": {
+          "$ref": "#/$defs/execution"
+        },
+        "kind": {
+          "$ref": "#/$defs/method_kind"
+        },
+        "contracts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "handlers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "defaults": {
+          "type": "object"
+        },
+        "capabilities": {
+          "type": "object"
+        },
+        "parameters": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "accepts",
+        "produces",
+        "execution",
+        "kind",
+        "contracts",
+        "handlers",
+        "files",
+        "defaults",
+        "capabilities"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "task"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "handlers": {
+                "required": [
+                  "prepare"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "datasets"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "handlers": {
+                "required": [
+                  "validate_delivery"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "research"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "handlers": {
+                "required": [
+                  "validate_delivery",
+                  "begin_session",
+                  "end_session"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "evaluation"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "handlers": {
+                "required": [
+                  "evaluate",
+                  "details"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "selections"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "handlers": {
+                "required": [
+                  "context",
+                  "validate_delivery"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "final"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "handlers": {
+                "required": [
+                  "gate",
+                  "select",
+                  "validate_delivery"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "visualization"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "handlers": {
+                "required": [
+                  "validate_delivery"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "module_ref": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,63}$"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "accepts": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "produces": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "execution": {
+          "$ref": "#/$defs/execution"
+        },
+        "kind": {
+          "$ref": "#/$defs/method_kind"
+        },
+        "contracts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "handlers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "defaults": {
+          "type": "object"
+        },
+        "capabilities": {
+          "type": "object"
+        },
+        "parameters": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "resources": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            },
+            "required": [
+              "path",
+              "sha"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "params": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "accepts",
+        "produces",
+        "execution",
+        "kind",
+        "contracts",
+        "handlers",
+        "files",
+        "defaults",
+        "capabilities",
+        "path",
+        "sha",
+        "resources",
+        "params"
+      ],
+      "additionalProperties": false
+    },
+    "binding": {
+      "type": "object",
+      "properties": {
+        "use": {
+          "type": "string",
+          "minLength": 1
+        },
+        "params": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "use"
+      ],
+      "additionalProperties": false
+    },
+    "config": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 5
+        },
+        "run_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,63}(?:/(?:00[1-9]|0[1-9][0-9]|[1-9][0-9]{2,}))?$"
+        },
+        "created_at": {
+          "type": "string",
+          "minLength": 1
+        },
+        "purpose": {
+          "enum": [
+            "lightweight_validation",
+            "research"
+          ]
+        },
+        "task": {
+          "type": "object",
+          "properties": {
+            "task_id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,63}$"
+            },
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "files": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "sha": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                },
+                "required": [
+                  "path",
+                  "sha"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "objective": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "direction": {
+                  "enum": [
+                    "minimize",
+                    "maximize"
+                  ]
+                },
+                "aggregation": {
+                  "const": "mean_if_all_valid"
+                }
+              },
+              "required": [
+                "name",
+                "direction",
+                "aggregation"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "task_id",
+            "path",
+            "files",
+            "objective"
+          ],
+          "additionalProperties": false
+        },
+        "compute": {
+          "$ref": "#/$defs/compute"
+        },
+        "agent": {
+          "$ref": "#/$defs/agent"
+        },
+        "budgets": {
+          "$ref": "#/$defs/budgets"
+        },
+        "final": {
+          "$ref": "#/$defs/final"
+        },
+        "_pins": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            },
+            "required": [
+              "path",
+              "sha"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "modules": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/method_kind"
+          },
+          "required": [
+            "task",
+            "datasets",
+            "ideas",
+            "research",
+            "evaluation",
+            "selections",
+            "final"
+          ],
+          "additionalProperties": {
+            "$ref": "#/$defs/module_ref"
+          }
+        },
+        "initialization": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "required": [
+            "path",
+            "sha"
+          ],
+          "additionalProperties": false
+        },
+        "implementation_sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "method_commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "dataset_strategy": {"$ref": "#/$defs/dataset_strategy"},
+        "benchmark": {
+          "$ref": "#/$defs/config/properties/initialization"
+        },
+        "researchers": {
+          "$ref": "#/$defs/researcher_roster"
+        }
+      },
+      "required": [
+        "schema_version",
+        "run_id",
+        "created_at",
+        "purpose",
+        "task",
+        "compute",
+        "agent",
+        "budgets",
+        "final",
+        "_pins",
+        "modules"
+      ],
+      "additionalProperties": false
+    },
+    "method_bindings": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/method_kind"
+      },
+      "required": [
+        "task",
+        "datasets",
+        "ideas",
+        "research",
+        "evaluation",
+        "selections",
+        "final"
+      ],
+      "additionalProperties": {
+        "$ref": "#/$defs/binding"
+      }
+    },
+    "method_kind": {
+      "enum": [
+        "task",
+        "datasets",
+        "ideas",
+        "research",
+        "evaluation",
+        "selections",
+        "final",
+        "visualization"
+      ]
+    },
+    "method_overrides": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/method_kind"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "use": {
+            "type": "string",
+            "minLength": 1
+          },
+          "params": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "budgets": {
+      "type": "object",
+      "properties": {
+        "researchers": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "rounds_per_researcher": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "session_wall_s": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Effective research seconds after native activation, excluding trusted evaluation wait and execution; expiration closes new work, not the process."
+        },
+        "run_wall_s": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "evaluation_calls": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "probe_calls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_cases_per_dataset": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        }
+      },
+      "required": [
+        "researchers",
+        "rounds_per_researcher",
+        "session_wall_s",
+        "run_wall_s",
+        "evaluation_calls",
+        "probe_calls",
+        "max_cases_per_dataset"
+      ],
+      "additionalProperties": false
+    },
+    "compute_target": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "const": "local"
+            },
+            "python": {
+              "type": "string",
+              "minLength": 1,
+              "not": {"pattern": "[\\u0000-\\u001f\\u007f]"}
+            }
+          },
+          "required": [
+            "mode"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "const": "ssh"
+            },
+            "host": {
+              "type": "string",
+              "minLength": 1,
+              "not": {
+                "pattern": "^-|[\\s\\u0000-\\u001f\\u007f]"
+              }
+            },
+            "python": {
+              "type": "string",
+              "minLength": 1,
+              "not": {
+                "pattern": "[\\u0000-\\u001f\\u007f]"
+              }
+            }
+          },
+          "required": [
+            "mode",
+            "host"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "compute": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "$ref": "#/$defs/compute_target"
+        },
+        "trace_retention": {"enum": ["summary", "full"]},
+        "limits": {
+          "type": "object",
+          "properties": {
+            "wall_s": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "cpu_s": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "output_bytes": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "wall_s",
+            "cpu_s",
+            "output_bytes"
+          ],
+          "additionalProperties": false
+        },
+        "max_parallel_evaluations": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3
+        },
+        "evaluation_wall_s": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Whole dataset admission budget after acquiring a slot; queue excluded. Per-case limits remain unchanged."
+        }
+      },
+      "required": [
+        "limits",
+        "max_parallel_evaluations"
+      ],
+      "additionalProperties": false
+    },
+    "final": {
+      "type": "object",
+      "properties": {
+        "authorized": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "authorized"
+      ],
+      "additionalProperties": false
+    },
+    "research_settings": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 9
+        },
+        "purpose": {
+          "enum": [
+            "lightweight_validation",
+            "research"
+          ]
+        },
+        "benchmark": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dataset_strategy": {"$ref": "#/$defs/dataset_strategy"},
+        "compute": {
+          "$ref": "#/$defs/compute"
+        },
+        "agent": {
+          "$ref": "#/$defs/agent_template"
+        },
+        "budgets": {},
+        "final": {
+          "$ref": "#/$defs/final"
+        },
+        "modules": {
+          "$ref": "#/$defs/method_overrides"
+        },
+        "researchers": {
+          "$ref": "#/$defs/researcher_roster"
+        }
+      },
+      "required": [
+        "schema_version",
+        "purpose",
+        "compute",
+        "budgets",
+        "final"
+      ],
+      "additionalProperties": false,
+      "if": {
+        "required": [
+          "researchers"
+        ]
+      },
+      "then": {
+        "properties": {
+          "budgets": {
+            "$ref": "#/$defs/batch_budgets"
+          }
+        }
+      },
+      "else": {
+        "required": [
+          "agent"
+        ],
+        "properties": {
+          "budgets": {
+            "$ref": "#/$defs/budgets"
+          }
+        }
+      }
+    },
+    "dataset_strategy": {"enum": ["stratified-holdout", "feedback-challenges"]},
+    "benchmark_run_document": {
+      "$ref": "#/$defs/research_settings",
+      "required": [
+        "benchmark"
+      ]
+    },
+    "researcher_roster": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{0,58}$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "$ref": "#/$defs/agent_profile/properties/model"
+          },
+          "reasoning_effort": {
+            "$ref": "#/$defs/agent_profile/properties/reasoning_effort"
+          },
+          "instructions": {
+            "type": "string"
+          },
+          "rounds": {
+            "$ref": "#/$defs/budgets/properties/rounds_per_researcher"
+          },
+          "session_wall_s": {
+            "$ref": "#/$defs/budgets/properties/session_wall_s"
+          },
+          "evaluation_calls": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          }
+        },
+        "required": [
+          "model",
+          "reasoning_effort",
+          "instructions",
+          "rounds",
+          "session_wall_s",
+          "evaluation_calls"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "batch_budgets": {
+      "type": "object",
+      "properties": {
+        "run_wall_s": {
+          "$ref": "#/$defs/budgets/properties/run_wall_s"
+        },
+        "evaluation_calls": {
+          "$ref": "#/$defs/budgets/properties/evaluation_calls"
+        },
+        "probe_calls": {
+          "$ref": "#/$defs/budgets/properties/probe_calls"
+        },
+        "max_cases_per_dataset": {
+          "$ref": "#/$defs/budgets/properties/max_cases_per_dataset"
+        }
+      },
+      "required": [
+        "run_wall_s",
+        "evaluation_calls",
+        "probe_calls",
+        "max_cases_per_dataset"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

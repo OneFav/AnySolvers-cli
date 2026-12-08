@@ -1,0 +1,6 @@
+interface:
+  display_name: "AnySolvers · 编排实验"
+  short_description: "为研究批次配置算力和预算，启动研究员，或读取进度后续跑"
+  default_prompt: "使用 $anysolvers-run，按我的要求配置、启动或继续指定的 AnySolvers 研究批次。"
+policy:
+  allow_implicit_invocation: true

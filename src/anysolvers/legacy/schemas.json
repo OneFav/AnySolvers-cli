@@ -1,0 +1,380 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "config_template": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 5
+        },
+        "purpose": {
+          "enum": [
+            "lightweight_validation",
+            "research"
+          ]
+        },
+        "task": {
+          "type": "string",
+          "minLength": 1
+        },
+        "compute": {
+          "$ref": "#/$defs/compute"
+        },
+        "agent": {
+          "$ref": "#/$defs/agent_template"
+        },
+        "budgets": {
+          "$ref": "#/$defs/budgets"
+        },
+        "final": {
+          "$ref": "#/$defs/final"
+        },
+        "modules": {
+          "$ref": "#/$defs/method_overrides"
+        }
+      },
+      "required": [
+        "schema_version",
+        "purpose",
+        "task",
+        "compute",
+        "agent",
+        "budgets",
+        "final"
+      ],
+      "additionalProperties": false
+    },
+    "run_document": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 8
+        },
+        "purpose": {
+          "enum": [
+            "lightweight_validation",
+            "research"
+          ]
+        },
+        "compute": {
+          "type": "object",
+          "properties": {
+            "target": {
+              "$ref": "#/$defs/compute_target"
+            },
+            "trace_retention": {"enum": ["summary", "full"]},
+            "limits": {
+              "type": "object",
+              "properties": {
+                "wall_s": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "cpu_s": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "output_bytes": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "additionalProperties": false
+            },
+            "max_parallel_evaluations": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3
+            },
+            "evaluation_wall_s": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Whole dataset admission budget after acquiring a slot; queue excluded. Per-case limits remain unchanged."
+            }
+          },
+          "additionalProperties": false
+        },
+        "agent": {
+          "$ref": "#/$defs/agent_overrides"
+        },
+        "budgets": {
+          "type": "object",
+          "properties": {
+            "researchers": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "rounds_per_researcher": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "session_wall_s": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Effective research seconds after native activation, excluding trusted evaluation wait and execution; expiration closes new work, not the process."
+            },
+            "run_wall_s": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "evaluation_calls": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "probe_calls": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "max_cases_per_dataset": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        "final": {
+          "$ref": "#/$defs/final_overrides"
+        },
+        "modules": {
+          "$ref": "#/$defs/method_overrides"
+        },
+        "extends": {
+          "type": "string",
+          "minLength": 1
+        },
+        "initialization": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "extends"
+      ]
+    },
+    "legacy_run_document": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 6
+        },
+        "purpose": {
+          "enum": [
+            "lightweight_validation",
+            "research"
+          ]
+        },
+        "task": {
+          "type": "string",
+          "minLength": 1
+        },
+        "compute": {
+          "$ref": "#/$defs/legacy_compute_overrides"
+        },
+        "agent": {
+          "$ref": "#/$defs/agent_overrides"
+        },
+        "budgets": {
+          "$ref": "#/$defs/legacy_budgets_overrides"
+        },
+        "final": {
+          "$ref": "#/$defs/final_overrides"
+        },
+        "modules": {
+          "$ref": "#/$defs/method_overrides"
+        },
+        "extends": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "extends"
+      ]
+    },
+    "legacy_batch_document": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 7
+        },
+        "purpose": {
+          "enum": [
+            "lightweight_validation",
+            "research"
+          ]
+        },
+        "compute": {
+          "$ref": "#/$defs/legacy_compute_overrides"
+        },
+        "agent": {
+          "$ref": "#/$defs/agent_overrides"
+        },
+        "budgets": {
+          "$ref": "#/$defs/legacy_budgets_overrides"
+        },
+        "final": {
+          "$ref": "#/$defs/final_overrides"
+        },
+        "modules": {
+          "$ref": "#/$defs/method_overrides"
+        },
+        "extends": {
+          "type": "string",
+          "minLength": 1
+        },
+        "initialization": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "extends"
+      ]
+    },
+    "agent_overrides": {
+      "type": "object",
+      "properties": {
+        "backend": {
+          "const": "current-conversation"
+        },
+        "native_subagents": {
+          "type": "boolean"
+        },
+        "profiles": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,63}$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]*$"
+              },
+              "reasoning_effort": {
+                "enum": [
+                  "none",
+                  "minimal",
+                  "low",
+                  "medium",
+                  "high",
+                  "xhigh",
+                  "max",
+                  "ultra"
+                ]
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "defaults": {
+          "type": "object",
+          "properties": {
+            "model": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]*$"
+            },
+            "reasoning_effort": {
+              "enum": [
+                "none",
+                "minimal",
+                "low",
+                "medium",
+                "high",
+                "xhigh",
+                "max",
+                "ultra"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "final_overrides": {
+      "type": "object",
+      "properties": {
+        "authorized": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "legacy_budgets_overrides": {
+      "type": "object",
+      "properties": {
+        "researchers": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "rounds_per_researcher": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "session_wall_s": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "run_wall_s": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "evaluation_calls": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "probe_calls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_cases_per_dataset": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "legacy_compute_overrides": {
+      "type": "object",
+      "properties": {
+        "limits": {
+          "type": "object",
+          "properties": {
+            "wall_s": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "cpu_s": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "output_bytes": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        "max_parallel_evaluations": {
+          "const": 1
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

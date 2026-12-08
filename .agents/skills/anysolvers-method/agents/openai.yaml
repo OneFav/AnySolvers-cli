@@ -1,0 +1,6 @@
+interface:
+  display_name: "AnySolvers · 方法版本"
+  short_description: "从已有研究方法创建变体，比较改动、保存版本并切换本机默认方法"
+  default_prompt: "使用 $anysolvers-method，从当前默认研究方法创建一个草稿，供我修改研究员交接规则。"
+policy:
+  allow_implicit_invocation: false

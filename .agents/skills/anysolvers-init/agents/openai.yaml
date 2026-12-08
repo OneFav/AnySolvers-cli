@@ -1,0 +1,6 @@
+interface:
+  display_name: "AnySolvers · 准备题包"
+  short_description: "定义求解问题、数据、基线与评分规则，交付可复用的 benchmark"
+  default_prompt: "使用 $anysolvers-init，把我描述的问题做成可单独使用的 benchmark，给我看题面和一个手算样例。"
+policy:
+  allow_implicit_invocation: false
