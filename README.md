@@ -1,13 +1,32 @@
+<div align="center">
+
 # AnySolvers
 
-**一个轻量、可塑性强的 Autoresearch 元框架（Skill + CLI）。**
+**一个轻量、可塑性强的 Autoresearch 元框架（Skill + CLI）**
 
+[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![Dependencies: 2](https://img.shields.io/badge/dependencies-PyYAML%20%7C%20jsonschema-informational.svg)](pyproject.toml)
+[![Harness-Agnostic](https://img.shields.io/badge/harness-Codex%20%7C%20Claude%20Code%20%7C%20dsh-black.svg)](#安装)
 
-随着agent技术的成熟，科研中大量的问题都可以交由agent去推进。而相比于一般的coding任务，科研问题通常需要一套专门的约束框架，这个框架通常需要构造闭环loop以累积长时程科研的资产、构建明确且稳定的评测以让agent获取反馈，构建的这个框架就被称为**autoresearch**。市面上存在着大量的、不同层次和不同人类参与度的autoresearch，然而当落实到不同使用者上存在极高的选择成本，同时，不同领域的问题具备不同的特点，导致实际使用中也许要进行调整。
+[为什么做](#为什么做-anysolvers) · [内容概述](#内容概述) · [安装](#安装) · [详细文档](#详细文档) · [分享与贡献](#分享与贡献)
 
-因此，我构建了由cli+skills组成的AnySolvers框架。它**轻量**，用尽可能少且必须的程序完成autoresearch，且必要程序遵从渐进式披露思想，极可能地不破坏模型本身的能力；它**高可塑**，我尽可能得抽象出现有autoresearch工作的交集，希望其可以复现其他框架，同时专门设计了本地电脑的版本控制和自己DIY，你可以非常方便得开发适合你问题的autoresearch版本。你可以使用在任何harness中——codex、claude code、dsh等。
+</div>
 
-作者认为，当前的所有autoresearch本质上对于实际使用者而言就是黑盒，而且在真正使用出效果前，我们是没有办法判断其对于手头上问题的价值的，或者说我们无法判断某一个框架的能力在脱离了新闻/论文的环境中是否依然有效。所以目前阶段真正被科研工作者使用的autoresearch框架一定是轻量的（这样才能够尽可能保留原来模型的能力）和可塑的（针对具体问题，能够去自己DIY适应它）。我认为未来出现一个极其强大的基础模型在纯自动解决大部分科学问题的表现上高过了有人类参与的科研过程是有可能的，但在此之前，autoresearch一定是一个开源社区，面对不同问题，大家交流和开放都有的见解并体现在自己的autoresearch工作流中。
+---
+
+## 为什么做 AnySolvers
+
+> **核心判断**：当前的许多 autoresearch 对实际使用者而言本质上仍是黑盒——在真正跑出效果前，很难判断某个框架脱离新闻或论文语境后对手头问题是否依然有效。现阶段真正能被科研工作者用起来的框架，必须是**轻量的**（尽可能保留模型原生能力）和**可塑的**（针对具体问题 DIY 适配）。
+
+相比于一般的 coding 任务，科研问题需要一套能**累积长时程资产**、提供**明确稳定评测反馈**的闭环约束。但不同领域的问题差异极大，而现有框架选择与改造门槛都很高。因此 AnySolvers 用 **Skill + CLI** 抽象出 autoresearch 的公共交集：
+
+- **轻量，不破坏模型上限**：无常驻服务、无数据库、无 LLM SDK 绑定，仅依赖 `PyYAML` 与 `jsonschema`；遵循渐进式披露思想，用最少且必要的约束跑通科研闭环。
+- **高可塑，支持自定义多版本**：把整套研究方法（Skill 协议 + CLI 实现）纳入本地 Git 方法库，支持 `fork` / `diff` / `save` / `use` 与按批次锁定 commit，方便针对手头问题 DIY 甚至复现其他框架。
+- **题目与研究参数独立**：autoresearch对象由题面、目标和参考组成，具体科研轮次实施由另外的研究实例初始化保证。
+- **Harness 无关**：不绑定特定 Agent 平台，可直接运行在 **Codex**、**Claude Code**、**DeepSeek Harness（`dsh`）**、**Antigravity**、**Cursor** 等任意编程 Agent 宿主中。
+
+未来也许会出现足够强大的基础模型，在纯自动解决大部分科学问题上超过有人类参与的科研过程；**但在那之前，autoresearch 应该是一个开源社区**——面对不同问题，大家交流并开放各自合适的autoresearch，面对问题、解决问题。
 
 ---
 
@@ -37,9 +56,9 @@ AnySolvers 把一次完整的自动化研究抽象为**三种解耦的过程**�
 
 | 职责 | 关心什么 | 边界与产物 | 入口 |
 | --- | --- | --- | --- |
-| **问题建模** | 把模糊需求（或者已有的benchmark）部署为完整问题：输入输出、约束目标、基线与评测、开发/终测划分 | 不指定具体研究轮次参数；产出独立可移植的 `benchmarks/NAME/` 题包 | `$anysolvers-init`<br>`anysolv benchmark` |
+| **问题建模** | 把模糊需求（或者已有的 benchmark）部署为完整问题：输入输出、约束目标、基线与评测、开发/终测划分 | 不指定具体研究轮次参数；产出独立可移植的 `benchmarks/NAME/` 题包 | `$anysolvers-init`<br>`anysolv benchmark` |
 | **任务编排** | 为题包指定具体的轮次参数：模型、研究员数量、预算等；登记起始想法、委派与接替会话、核验与最终评测 | 持有全局视角，与用户主要交互的会话；通过 CLI 返回启动参数由宿主拉起原生会话 | `$anysolvers-run`<br>`anysolv run` / `status` / `research` / `result` |
-| **研究员** | subagent在受控工作目录内开展算法探索：阅读题面和想法思路进行科研，分享与交流想法 | 仅接触开发材料、本人草稿与本批已公开证据；每轮受有效研究时间（自动扣除评测等待）与评测额度约束 | [研究员说明](.agents/skills/anysolvers-run/references/researcher.md)<br>`anysolv eva` / `anysolv research` |
+| **研究员** | Subagent 在受控工作目录内开展算法探索：阅读题面和想法思路进行科研，分享与交流想法 | 仅接触开发材料、本人草稿与本批已公开证据；每轮受有效研究时间（自动扣除评测等待）与评测额度约束 | [研究员说明](.agents/skills/anysolvers-run/references/researcher.md)<br>`anysolv eva` / `anysolv research` |
 
 核心原则：**Skill 负责灵活的协作与决策（怎么问清楚问题、怎么分工、何时交接），CLI 负责不可妥协的确定性（怎么校验数据、怎么扣减预算、怎么隔离执行环境、怎么记录与恢复回执）**。
 
@@ -64,7 +83,7 @@ AnySolvers 把一次完整的自动化研究抽象为**三种解耦的过程**�
 **方式 A：源码目录虚拟环境安装（推荐用于本地开发或单仓库使用）**
 
 ```sh
-git clone <repo-url> AnySolvers
+git clone https://github.com/OneFav/AnySolvers.git
 cd AnySolvers
 python3 -m venv .venv
 .venv/bin/python -m pip install -e .
@@ -78,6 +97,7 @@ anysolv --help
 **方式 B：全局共享启动器（推荐给多 Bash / 多研究员会话共用）**
 
 ```sh
+git clone https://github.com/OneFav/AnySolvers.git
 cd AnySolvers
 pipx install .
 anysolv method default
@@ -87,10 +107,10 @@ anysolv method default
 
 ### 让编程 Agent 自动安装（提示词）
 
-将下面这段提示词直接发给你的编程 Agent（如 Codex、Claude Code、Antigravity、Cursor 等），把 `<AnySolvers 路径>` 替换为本机仓库路径（或给出仓库 URL 让它先克隆）：
+将下面这段提示词直接发给你的编程 Agent（如 Codex、Claude Code、DeepSeek Harness (`dsh`)、Antigravity、Cursor 等），把 `<AnySolvers 路径>` 替换为本机仓库路径（或让它先从 `https://github.com/OneFav/AnySolvers.git` 克隆）：
 
 ```text
-请在当前机器完成 AnySolvers 的安装与自检（仓库路径：<AnySolvers 路径>）：
+请在当前机器完成 AnySolvers 的安装与自检（仓库路径：<AnySolvers 路径>，若尚未克隆请先 git clone https://github.com/OneFav/AnySolvers.git）：
 1. 检查 python3（>= 3.10）和 git 是否可用。
 2. 进入 AnySolvers 仓库根目录：
    - 如果本机已安装 pipx 且我希望多会话共用命令，请用 `pipx install .` 安装；
@@ -102,7 +122,7 @@ anysolv method default
 
 ### 安装后：从对话开始
 
-在项目或仓库根目录开启 Agent 会话后，可以按任务直接触发对应 Skill：
+仓库根目录提供 [AGENTS.md](AGENTS.md) 与 `.agents/skills/`（支持原生发现该目录的 Codex、DeepSeek Harness (`dsh`)、Antigravity 等宿主；在其他宿主中可直接指定读取对应 `SKILL.md`）。在项目或仓库根目录开启 Agent 会话后，按任务触发对应 Skill：
 
 - **建题包**：「使用 `$anysolvers-init`。我想解决……，数据在……，请把它做成带手算样例和评分器的 benchmark。」
 - **配批并运行**：「使用 `$anysolvers-run`。用刚才的 benchmark 配一位研究员、两轮开发，评测跑在本地（或 SSH 主机 `gpu-box`）。先给我看配置。」（同样支持「启动这批实验」或「继续 `trial/001`」）
@@ -115,14 +135,26 @@ anysolv method default
 | 文档 | 内容 |
 | --- | --- |
 | [使用指南](docs/GUIDE.md) | 项目目录结构、4 文件题包构建与校验、`run.yaml` 与算力目标配置、委派与研究员评测、终局交付及方法定制实操 |
-| [CLI 命令手册](docs/CLI.md) | `anysolv` 全部命令组、子命令参数、环境变量速查、兼容入口及测试套件运行方式 |
+| [CLI 命令手册](docs/CLI.md) | `anysolv` 全部命令组、子命令参数、环境变量速查与兼容入口 |
 | [模块开发与替换](docs/MODULES.md) | 修改或新增 Skill 与 CLI 模块、在方法草稿中定制研究策略与扩展点映射 |
 | [版本选择与路径](docs/PATHS.md) | 启动器版本解析规则、方法库目录、研究员新 Bash 绑定与独立项目路径 |
 | [迁机与故障续跑](docs/RECOVERY.md) | 评分器修订分级、评测中断重试、会话接替、迁机清单与旧版配置兼容 |
+| [开发测试](docs/TESTING.md) | 快速单元测试、并行全量回归（`pytest -n auto`）与标准库测试运行方式 |
 
 核心 Skill 入口：[初始化 Skill（`$anysolvers-init`）](.agents/skills/anysolvers-init/SKILL.md) · [编排 Skill（`$anysolvers-run`）](.agents/skills/anysolvers-run/SKILL.md) · [方法版本 Skill（`$anysolvers-method`）](.agents/skills/anysolvers-method/SKILL.md) · [运行配置示例](examples/autoresearch.yaml)
 
 ---
 
-## 写在最后
+## 分享与贡献
 
+AnySolvers 希望成为一个开放的研究方法社区——无论你是在调优一道具体的科研问题，还是在探索新的多 Agent 协作范式，都欢迎参与：
+
+- **分享你的研究方法（Method 变体）**：如果你通过 `anysolv method fork` 针对某类问题改出了更有效的协作策略、交接约定或评测/选型模块，欢迎在 [GitHub Issues](https://github.com/OneFav/AnySolvers/issues) 或 PR 中附上 `anysolv method diff` 与适用场景说明。
+- **提交问题与宿主适配经验**：欢迎反馈 Bug、提出架构建议，或补充不同 Agent Harness 的接入方式。
+- **参与框架开发**：模块扩展点见 [模块开发与替换](docs/MODULES.md)，本地回归测试见 [开发测试](docs/TESTING.md)。
+
+---
+
+## License
+
+本项目基于 [MIT License](LICENSE) 开源。
